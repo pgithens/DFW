@@ -11,7 +11,7 @@ Before you begin, make sure you have:
 | Tool | Required | Download |
 |------|----------|----------|
 | **Git** | Yes | https://git-scm.com/downloads |
-| **Node.js** (LTS) | Yes | https://nodejs.org — needed for MCP servers (`npx`) |
+| **Node.js** (LTS) | Yes | `winget install OpenJS.NodeJS.LTS` (Windows) or https://nodejs.org — needed for MCP servers (`npx`) |
 | **PowerShell 7.0+** | Yes | https://github.com/PowerShell/PowerShell/releases — Windows built-in 5.1 is NOT sufficient |
 | **Obsidian** | Yes | https://obsidian.md — free, no account required |
 | **Claude Desktop** | Yes | https://claude.ai/download |
@@ -150,12 +150,15 @@ Claude Desktop uses MCP (Model Context Protocol) servers to access your files an
 ### 8a: Locate the config file
 
 ```
-Windows:  %APPDATA%\Claude\claude_desktop_config.json
-macOS:    ~/Library/Application Support/Claude/claude_desktop_config.json
-Linux:    ~/.config/Claude/claude_desktop_config.json
+Windows (direct installer):  %APPDATA%\Claude\claude_desktop_config.json
+Windows (Microsoft Store):   %LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\Claude\claude_desktop_config.json
+macOS:                       ~/Library/Application Support/Claude/claude_desktop_config.json
+Linux:                       ~/.config/Claude/claude_desktop_config.json
 ```
 
-On Windows, press `Win+R`, type `%APPDATA%\Claude`, and press Enter. Open `claude_desktop_config.json` in any text editor. If the file doesn't exist, create it.
+On Windows, the correct path depends on how you installed Claude Desktop. If you installed from the Microsoft Store, use the Store path above — `%APPDATA%\Claude` will not exist. Press `Win+R`, type the appropriate path, and press Enter. Open `claude_desktop_config.json` in any text editor. If the file doesn't exist, create it.
+
+> **After installing Node.js:** Close and reopen all terminals, IDEs, and Claude Desktop before proceeding. Node.js adds `npx` to your PATH, but any process that was already running will not see the updated PATH until restarted. If MCP servers fail to start with a "command not found" error, a full restart is almost always the fix.
 
 ### 8b: Understand the three-server architecture
 
@@ -204,11 +207,12 @@ A template is provided at `Tools/templates/claude-desktop-config-template.json` 
         "@modelcontextprotocol/server-filesystem"
       ]
     },
-    "obsidian-mcp-tools": {
+    "obsidian-mcp-server": {
       "command": "npx",
-      "args": ["-y", "obsidian-mcp-tools"],
+      "args": ["-y", "obsidian-mcp-server"],
       "env": {
-        "OBSIDIAN_API_KEY": "<YOUR_OBSIDIAN_REST_API_KEY>"
+        "OBSIDIAN_API_KEY": "<YOUR_OBSIDIAN_REST_API_KEY>",
+        "OBSIDIAN_BASE_URL": "http://localhost:27123"
       }
     }
   }
@@ -228,6 +232,11 @@ The `projects-filesystem` server points at your Target Directory root, granting 
 | `<YOUR_DFW_ROOT>` | Full path to your DFW directory (use `\\` on Windows) | `C:\\Projects\\DFW` |
 | `<YOUR_DFWP_PATH>` | Full path to your DFWP project | `C:\\Projects\\DFWP` |
 | `<YOUR_OBSIDIAN_REST_API_KEY>` | The API key from Step 6 | `abc123mykey` |
+| `http://localhost:27123` | The Local REST API HTTP URL — update port if you changed it in Step 6 | `http://localhost:27123` |
+
+> **Use HTTP, not HTTPS.** The Local REST API plugin enables HTTPS by default. You must also enable HTTP in the plugin settings (Settings → Community plugins → Local REST API → Enable HTTP). The `obsidian-mcp-server` package uses HTTP; connecting to the HTTPS endpoint without a valid certificate will fail. The default HTTP port is `27123`.
+
+> **Package name warning.** Use `obsidian-mcp-server` (the package in the template). Do not use `obsidian-mcp` (by StevenStavrakis) or `obsidian-mcp-tools` — both will fail on Windows. `obsidian-mcp` hangs on Windows and will block Claude Desktop from starting MCP servers correctly.
 
 **Important:** On Windows, paths in JSON use double backslashes: `C:\\Projects\\DFW`, not `C:\Projects\DFW`.
 
@@ -320,7 +329,9 @@ git push -u origin main
 ### Obsidian REST API not responding
 - Make sure the Local REST API plugin is enabled in Obsidian
 - Check that Obsidian is running (the API only works while Obsidian is open)
-- Try `http://localhost:27124` in a browser to verify
+- Make sure **HTTP is enabled** in the Local REST API plugin settings (it defaults to HTTPS only)
+- Try `http://localhost:27123` in a browser to verify the HTTP endpoint
+- Confirm the port in `OBSIDIAN_BASE_URL` in your config matches the HTTP port shown in the plugin settings
 
 ### CardBoard not showing colored columns
 - Go to Settings > Appearance > CSS Snippets
