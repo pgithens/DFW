@@ -180,6 +180,8 @@ A handoff MUST include:
 
 Handoffs live in `prompts/handoffs/` with the naming pattern: `YYYY-MM-DD_<slug>-handoff.md`
 
+**Template:** `X:\DFW\Tools\templates\HANDOFF-TEMPLATE.md` — use this for all handoff types. The template includes the `Issue State` and `Author Available` fields required for cross-developer transitions.
+
 ---
 
 ## 7. Fit-for-Purpose Tool Assignments
@@ -580,6 +582,7 @@ Copy these files from the Tool repository into the new project. If a source file
 | `X:\DFW\Tools\Constitution\DFW-GLOSSARY.md` | `<project>/docs/DFW-GLOSSARY.md` | Terminology |
 | `X:\DFW\Tools\rules/*.mdc` (ALL `.mdc` files) | `<project>/.cursor/rules/<filename>` | Copy each file |
 | `X:\DFW\Tools\scripts\Resync-PromptsAndPlans.ps1` | `<project>/scripts/Resync-PromptsAndPlans.ps1` | |
+| `X:\DFW\Tools\templates\HANDOFF-TEMPLATE.md` | `<project>/prompts/handoffs/_TEMPLATE.md` | Reference copy — rename when creating real handoffs |
 
 ### Step 6: Write Structural Files
 
@@ -682,26 +685,9 @@ updated: <date>
 ```
 
 #### `prompts/handoffs/_TEMPLATE.md`
-```markdown
----
-type: handoff
-from: <tool>
-to: <tool>
-created: <date>
----
 
-# Context Handoff
-
-## Current State
-
-## What Was Accomplished
-
-## What's Next
-
-## Key Decisions Made
-
-## Open Questions
-```
+> Copied from `X:\DFW\Tools\templates\HANDOFF-TEMPLATE.md` in Step 5.
+> Do not redefine inline — the canonical template lives in `Tools/templates/`.
 
 #### `context/_ACTIVE_CONTEXT.md`
 ```markdown
