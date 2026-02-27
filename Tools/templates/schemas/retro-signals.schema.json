@@ -1,0 +1,255 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Retrospective Signals",
+  "description": "Structured signals extracted from a DFW session retrospective. Feeds into the DFW flywheel for pattern extraction, cross-project promotion, and rule evolution. Source: ported from Claude-Scratch 2026-02-27.",
+  "type": "object",
+  "required": ["session_id", "timestamp", "project", "signals"],
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "pattern": "^S[0-9]{8}_[0-9]{4}$",
+      "description": "DFW session identifier (e.g., S20260220_1430)"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of retrospective creation"
+    },
+    "project": {
+      "type": "string",
+      "description": "Project name, or 'global' for cross-project work"
+    },
+    "duration_minutes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Session duration in minutes"
+    },
+    "signals": {
+      "type": "object",
+      "properties": {
+        "patterns": {
+          "type": "array",
+          "description": "Reusable patterns identified during the session — candidates for Skills Library",
+          "items": {
+            "type": "object",
+            "required": ["name", "context", "classification"],
+            "properties": {
+              "name": { "type": "string", "description": "Short name for the pattern" },
+              "context": { "type": "string", "description": "Where/when this pattern was used" },
+              "classification": {
+                "type": "string",
+                "enum": ["cursor-rule", "skill", "template", "adr", "anti-pattern"],
+                "description": "What type of reusable artifact this should become"
+              },
+              "scope": {
+                "type": "string",
+                "enum": ["local", "global"],
+                "description": "Project-specific or cross-project?"
+              },
+              "description": { "type": "string" },
+              "rationale": { "type": "string", "description": "Why this pattern works / when to use it" }
+            }
+          }
+        },
+        "insights": {
+          "type": "array",
+          "description": "Key learnings or discoveries from the session",
+          "items": {
+            "type": "object",
+            "required": ["insight", "category"],
+            "properties": {
+              "insight": { "type": "string" },
+              "category": {
+                "type": "string",
+                "enum": ["technical", "process", "tooling", "collaboration", "architecture"]
+              },
+              "actionable": { "type": "boolean" },
+              "action": { "type": "string", "description": "Specific action to take (if actionable)" }
+            }
+          }
+        },
+        "rule_candidates": {
+          "type": "array",
+          "description": "Potential rules to add to CLAUDE.md or DFW-CONSTITUTION.md",
+          "items": {
+            "type": "object",
+            "required": ["rule_text", "scope", "trigger"],
+            "properties": {
+              "rule_text": { "type": "string", "description": "Proposed rule in imperative form" },
+              "scope": {
+                "type": "string",
+                "enum": ["global", "project"],
+                "description": "Global Constitution or project CLAUDE.md?"
+              },
+              "trigger": { "type": "string", "description": "What event/scenario this rule addresses" },
+              "rationale": { "type": "string" },
+              "evidence": { "type": "string", "description": "Session context that motivated this rule" }
+            }
+          }
+        },
+        "anti_patterns": {
+          "type": "array",
+          "description": "Things that didn't work and should be avoided",
+          "items": {
+            "type": "object",
+            "required": ["what", "why_failed", "better_approach"],
+            "properties": {
+              "what": { "type": "string" },
+              "why_failed": { "type": "string" },
+              "better_approach": { "type": "string" },
+              "warning_signs": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "How to recognize this scenario early"
+              }
+            }
+          }
+        },
+        "cross_project_candidates": {
+          "type": "array",
+          "description": "Patterns or rules that may apply to other projects",
+          "items": {
+            "type": "object",
+            "required": ["pattern", "current_project", "applicable_to"],
+            "properties": {
+              "pattern": { "type": "string" },
+              "current_project": { "type": "string" },
+              "applicable_to": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "List of projects, or ['all']"
+              },
+              "promotion_recommendation": {
+                "type": "string",
+                "enum": ["promote_to_global", "keep_local", "needs_review"]
+              },
+              "rationale": { "type": "string" }
+            }
+          }
+        },
+        "postmortems": {
+          "type": "array",
+          "description": "References to debug postmortems created during this session",
+          "items": {
+            "type": "object",
+            "required": ["timestamp", "file_path", "primary_vector"],
+            "properties": {
+              "timestamp": { "type": "string", "format": "date-time" },
+              "file_path": { "type": "string" },
+              "primary_vector": {
+                "type": "string",
+                "enum": ["V1_output", "V2_human", "V3_agent", "V4_system"]
+              },
+              "severity": {
+                "type": "string",
+                "enum": ["low", "medium", "high", "critical"]
+              },
+              "corrective_actions_applied": { "type": "boolean" }
+            }
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "description": "Key decisions made — should also be recorded in context/_DECISIONS_LOG.md",
+          "items": {
+            "type": "object",
+            "required": ["decision", "rationale", "consequences"],
+            "properties": {
+              "decision": { "type": "string" },
+              "context": { "type": "string" },
+              "options_considered": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "rationale": { "type": "string" },
+              "consequences": { "type": "string" },
+              "reversible": { "type": "boolean" }
+            }
+          }
+        },
+        "todos_completed": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "TODO items completed this session (reference plans/_TODO.md)"
+        },
+        "todos_added": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "New TODO items created this session"
+        },
+        "files_created": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": { "type": "string" },
+              "purpose": { "type": "string" },
+              "lines": { "type": "integer" }
+            }
+          }
+        },
+        "files_modified": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": { "type": "string" },
+              "changes": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "next_session_prep": {
+      "type": "object",
+      "description": "Preparation for next session — complements context/_ACTIVE_CONTEXT.md",
+      "properties": {
+        "priority_items": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Top priorities for next session"
+        },
+        "open_questions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Questions that need answering — tag #source/ambiguity #route/dfw if methodology gaps"
+        },
+        "blockers": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "context_to_preserve": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Key context that must carry forward to the next session"
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "Session metrics",
+      "properties": {
+        "phase_breakdown": {
+          "type": "object",
+          "properties": {
+            "research_minutes": { "type": "integer" },
+            "planning_minutes": { "type": "integer" },
+            "implementation_minutes": { "type": "integer" },
+            "validation_minutes": { "type": "integer" }
+          }
+        },
+        "tool_usage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tool": { "type": "string" },
+              "count": { "type": "integer" }
+            }
+          }
+        },
+        "efficiency_notes": { "type": "string" }
+      }
+    }
+  }
+}
