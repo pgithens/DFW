@@ -313,7 +313,7 @@ What should we adjust going forward?]
 - `X:\DFW\Tools\templates\schemas\corrective-actions.schema.json` — JSON schema for structured output
 - `X:\DFW\Tools\templates\schemas\retro-signals.schema.json` — JSON schema for retrospective signals
 - `docs/DFW-CONSTITUTION.md` — "Failure Retrospective" rule, P6 (Feedback Closes the Loop)
-- `docs/DFW-DOCTOR-CHECKLIST.md` — CHECK 3 (Governance Health) references this template
+- `X:\DFW\Tools\templates\DFW-DOCTOR-CHECKLIST.md` — CHECK 3 (Governance Health) references this template
 - `plans/_TODO.md` — corrective actions land here with `#source/dfw-feedback #route/dfw`
 
 ---

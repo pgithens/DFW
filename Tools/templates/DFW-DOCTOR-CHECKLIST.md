@@ -169,8 +169,8 @@ reading `_ACTIVE_CONTEXT.md` (Step 5) and before reading `_TODO.md` (Step 6).
 - `docs/DFW-CONSTITUTION.md` — Governance rules enforced by Check 3; P1 (Context Is Currency), P6 (Feedback Closes the Loop)
 - `docs/DFW-OPERATING-MANUAL.md` — Section 8 (Session Lifecycle); Section 13 (DFW Extension stub for automation)
 - `X:\DFW\Tools\templates\HANDOFF-TEMPLATE.md` — Check 2 artifact
-- `X:\DFW\Tools\templates\DEBUG-POSTMORTEM-TEMPLATE.md` — Check 3 artifact (CS-2, pending port)
-- `X:\DFW\Tools\templates\PROJECT-ADOPTION-CHECKLIST.md` — Check 1 extended version (CS-3, pending port)
+- `X:\DFW\Tools\templates\DEBUG-POSTMORTEM-TEMPLATE.md` — Check 3 artifact
+- `X:\DFW\Tools\templates\PROJECT-ADOPTION-CHECKLIST.md` — Check 1 extended version
 
 ---
 
