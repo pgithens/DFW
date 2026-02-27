@@ -223,15 +223,16 @@ Every working session follows this pattern. All agents MUST follow this regardle
 14. Update `plans/_TODO.md`:
     - Completed tasks → `#status/done` + `@completed()` timestamp
     - Discovered tasks → new entry with `#status/backlog #priority/<level> #source/session`
-15. If significant work: create or suggest a journal entry in the Obsidian vault
-16. If tool transition needed: write a handoff to `prompts/handoffs/`
-17. If a state file exists and all steps are complete, archive it (see Section 19)
+15. **Run DFW Doctor** — execute the checklist at `X:\DFW\Tools\templates\DFW-DOCTOR-CHECKLIST.md`. Fix any BLOCK-level failures before continuing. Record the scorecard in `context/_ACTIVE_CONTEXT.md`.
+16. If significant work: create or suggest a journal entry in the Obsidian vault
+17. If tool transition needed: write a handoff to `prompts/handoffs/`
+18. If a state file exists and all steps are complete, archive it (see Section 19)
 
 **FLYWHEEL FEEDBACK:**
-18. Did we hit methodology friction? → Tag `#source/dfw-feedback #route/dfw`
-19. Did ambiguity arise? → Already auto-routed via `#source/ambiguity #route/dfw` (step 11)
-20. Did a rule fail or prove insufficient? → Propose an amendment with rationale
-21. Did we discover a reusable pattern? → Capture it as a skill
+19. Did we hit methodology friction? → Tag `#source/dfw-feedback #route/dfw`
+20. Did ambiguity arise? → Already auto-routed via `#source/ambiguity #route/dfw` (step 11)
+21. Did a rule fail or prove insufficient? → Propose an amendment with rationale
+22. Did we discover a reusable pattern? → Capture it as a skill
 
 ---
 
@@ -335,6 +336,9 @@ The flywheel only works if:
 > - `DFW: Align` — validates project structure compliance
 > - `DFW: Sync Tools` — imports rules, skills, scripts, constitution, manuals from Tools directory
 > - `DFW: Sync CardBoard Boards` — scans vault, adds missing Kanban boards
+> - `dfw doctor` — **automated version of `X:\DFW\Tools\templates\DFW-DOCTOR-CHECKLIST.md`**;
+>   runs all four health checks (Project / Session / Governance / Retrospective) and
+>   outputs a scorecard. Until the extension ships, run the manual checklist.
 > See the DFWExtension project `docs/` for full spec.
 
 ---
@@ -583,6 +587,7 @@ Copy these files from the Tool repository into the new project. If a source file
 | `X:\DFW\Tools\rules/*.mdc` (ALL `.mdc` files) | `<project>/.cursor/rules/<filename>` | Copy each file |
 | `X:\DFW\Tools\scripts\Resync-PromptsAndPlans.ps1` | `<project>/scripts/Resync-PromptsAndPlans.ps1` | |
 | `X:\DFW\Tools\templates\HANDOFF-TEMPLATE.md` | `<project>/prompts/handoffs/_TEMPLATE.md` | Reference copy — rename when creating real handoffs |
+| `X:\DFW\Tools\templates\DFW-DOCTOR-CHECKLIST.md` | `<project>/docs/DFW-DOCTOR-CHECKLIST.md` | Session-close health gate |
 
 ### Step 6: Write Structural Files
 
