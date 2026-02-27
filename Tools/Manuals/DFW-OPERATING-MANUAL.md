@@ -588,6 +588,8 @@ Copy these files from the Tool repository into the new project. If a source file
 | `X:\DFW\Tools\scripts\Resync-PromptsAndPlans.ps1` | `<project>/scripts/Resync-PromptsAndPlans.ps1` | |
 | `X:\DFW\Tools\templates\HANDOFF-TEMPLATE.md` | `<project>/prompts/handoffs/_TEMPLATE.md` | Reference copy — rename when creating real handoffs |
 | `X:\DFW\Tools\templates\DFW-DOCTOR-CHECKLIST.md` | `<project>/docs/DFW-DOCTOR-CHECKLIST.md` | Session-close health gate |
+| `X:\DFW\Tools\templates\DEBUG-POSTMORTEM-TEMPLATE.md` | `<project>/context/retrospectives/_POSTMORTEM-TEMPLATE.md` | Reference copy for debug postmortems |
+| `X:\DFW\Tools\templates\FOUR-VECTOR-QUICK-REFERENCE.md` | `<project>/docs/FOUR-VECTOR-QUICK-REFERENCE.md` | Quick reference card |
 
 ### Step 6: Write Structural Files
 

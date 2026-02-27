@@ -1,0 +1,214 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Corrective Actions",
+  "description": "Structured corrective actions from DFW debug postmortems. Feeds into the DFW learning loop (Modes 2-4). Source: ported from Claude-Scratch 2026-02-27.",
+  "type": "object",
+  "required": ["postmortem_id", "timestamp", "vector_scores", "actions"],
+  "properties": {
+    "postmortem_id": {
+      "type": "string",
+      "description": "Reference to the postmortem file path or unique ID"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the postmortem was created (ISO 8601)"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^S[0-9]{8}_[0-9]{4}$",
+      "description": "DFW session identifier (e.g., S20260220_1430)"
+    },
+    "project": {
+      "type": "string",
+      "description": "Project name"
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"],
+      "description": "Impact level of the failure"
+    },
+    "vector_scores": {
+      "type": "object",
+      "description": "Four-vector scores. Must total 100.",
+      "required": ["v1_output", "v2_human", "v3_agent", "v4_system"],
+      "properties": {
+        "v1_output": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "V1 Output Quality score (0-100%)"
+        },
+        "v2_human": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "V2 Human Input Quality score (0-100%)"
+        },
+        "v3_agent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "V3 Agent Behavior score (0-100%)"
+        },
+        "v4_system": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "V4 System/Guardrails score (0-100%)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "root_cause_summary": {
+      "type": "string",
+      "description": "One-line summary of the root cause"
+    },
+    "actions": {
+      "type": "object",
+      "properties": {
+        "immediate": {
+          "type": "array",
+          "description": "Actions applied immediately to fix this specific instance",
+          "items": {
+            "type": "object",
+            "required": ["action", "applied"],
+            "properties": {
+              "action": { "type": "string", "description": "What was done" },
+              "applied": { "type": "boolean", "description": "Was this action completed?" },
+              "timestamp": { "type": "string", "format": "date-time" }
+            }
+          }
+        },
+        "v1_output_improvements": {
+          "type": "array",
+          "description": "Actions to improve output quality (V1 score > 10% required)",
+          "items": {
+            "type": "object",
+            "required": ["pattern", "action_type"],
+            "properties": {
+              "pattern": { "type": "string", "description": "Pattern to flag (e.g., 'Agent uses X when Y')" },
+              "action_type": {
+                "type": "string",
+                "enum": ["anti-pattern", "validation-checklist", "claude-md-warning"],
+                "description": "Type of corrective action"
+              },
+              "detail": { "type": "string", "description": "Specific action or rule text" },
+              "applied": { "type": "boolean" }
+            }
+          }
+        },
+        "v2_prompt_improvements": {
+          "type": "array",
+          "description": "Actions to improve human input (V2 score > 10% required)",
+          "items": {
+            "type": "object",
+            "required": ["original_prompt", "improved_prompt", "improvement_type"],
+            "properties": {
+              "original_prompt": { "type": "string" },
+              "improved_prompt": { "type": "string" },
+              "improvement_type": {
+                "type": "string",
+                "enum": ["template-addition", "checklist-item", "constraint-clarification"]
+              },
+              "template_name": { "type": "string" },
+              "applied": { "type": "boolean" }
+            }
+          }
+        },
+        "v3_agent_behavior_fixes": {
+          "type": "array",
+          "description": "Actions to fix agent context usage (V3 score > 10% required)",
+          "items": {
+            "type": "object",
+            "required": ["behavior_issue", "fix_type"],
+            "properties": {
+              "behavior_issue": { "type": "string" },
+              "fix_type": {
+                "type": "string",
+                "enum": ["claude-md-addition", "context-loading-reminder", "active-context-note"]
+              },
+              "claude_md_rule": { "type": "string", "description": "Rule to add to CLAUDE.md" },
+              "context_check": { "type": "string", "description": "What to check before acting" },
+              "applied": { "type": "boolean" }
+            }
+          }
+        },
+        "v4_system_enhancements": {
+          "type": "array",
+          "description": "Actions to improve guardrails (V4 score > 10% required)",
+          "items": {
+            "type": "object",
+            "required": ["gap", "enhancement_type"],
+            "properties": {
+              "gap": { "type": "string", "description": "What guardrail is missing" },
+              "enhancement_type": {
+                "type": "string",
+                "enum": ["new-rule", "validation-step", "template-amendment", "tool-enhancement"]
+              },
+              "scope": {
+                "type": "string",
+                "enum": ["global", "project"],
+                "description": "Global Constitution or project CLAUDE.md?"
+              },
+              "rule_text": { "type": "string" },
+              "validation_step": { "type": "string" },
+              "template_change": { "type": "string" },
+              "cross_project": { "type": "boolean" },
+              "dfw_tag": {
+                "type": "string",
+                "description": "DFW tag to apply: #source/dfw-feedback #route/dfw for methodology items",
+                "default": "#source/dfw-feedback #route/dfw"
+              },
+              "applied": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "feed_forward": {
+      "type": "object",
+      "description": "How this postmortem feeds into the DFW flywheel",
+      "properties": {
+        "for_pattern_extraction": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Patterns flagged for Skills Library"
+        },
+        "for_cross_project": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Cross-project applicability notes"
+        },
+        "for_constitution_evolution": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Proposed DFW-CONSTITUTION.md or CLAUDE.md amendments"
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "test_case": { "type": "string", "description": "Scenario that fails before but passes after fix" },
+        "monitoring": { "type": "string", "description": "What to watch in future sessions" },
+        "validated": { "type": "boolean" },
+        "validation_timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+    "impact": {
+      "type": "object",
+      "properties": {
+        "time_lost_minutes": { "type": "integer", "minimum": 0 },
+        "context_disruption": {
+          "type": "string",
+          "enum": ["minimal", "moderate", "significant", "session-derailing"]
+        },
+        "learning_value": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        }
+      }
+    }
+  }
+}
