@@ -186,8 +186,8 @@ Actions:
 | `X:\DFW\Tools\templates\FOUR-VECTOR-QUICK-REFERENCE.md` | This card |
 | `X:\DFW\Tools\templates\schemas\corrective-actions.schema.json` | JSON schema for structured corrective actions |
 | `X:\DFW\Tools\templates\schemas\retro-signals.schema.json` | JSON schema for retrospective signals |
-| `docs/DFW-CONSTITUTION.md` | Section 3 "Failure Retrospective" rule |
-| `docs/DFW-OPERATING-MANUAL.md` | Section 8 (Session Lifecycle), Section 15 (Skills Library) |
+| `docs/DFW-CONSTITUTION.md` | Section 3: Agent Behavioral Rules → "RULE: Failure Retrospective" |
+| `docs/DFW-OPERATING-MANUAL.md` | Section 8 (Session Lifecycle) |
 
 ---
 

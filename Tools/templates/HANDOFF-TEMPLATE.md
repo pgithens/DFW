@@ -247,7 +247,7 @@ Before considering a handoff complete, confirm:
 
 Per the DFW Operating Manual Section 8 (Session Lifecycle):
 
-- **CLOSE Step 16**: "If tool transition needed: write a handoff to `prompts/handoffs/`"
+- **CLOSE Step 17**: "If tool transition needed: write a handoff to `prompts/handoffs/`"
 - **START Step 5**: "Read `context/_ACTIVE_CONTEXT.md`" — the active context and the latest handoff together form the full picture
 
 The handoff carries the **transition story**. The active context carries the **current state**.
