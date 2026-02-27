@@ -590,6 +590,7 @@ Copy these files from the Tool repository into the new project. If a source file
 | `X:\DFW\Tools\templates\DFW-DOCTOR-CHECKLIST.md` | `<project>/docs/DFW-DOCTOR-CHECKLIST.md` | Session-close health gate |
 | `X:\DFW\Tools\templates\DEBUG-POSTMORTEM-TEMPLATE.md` | `<project>/context/retrospectives/_POSTMORTEM-TEMPLATE.md` | Reference copy for debug postmortems |
 | `X:\DFW\Tools\templates\FOUR-VECTOR-QUICK-REFERENCE.md` | `<project>/docs/FOUR-VECTOR-QUICK-REFERENCE.md` | Quick reference card |
+| `X:\DFW\Tools\templates\PROJECT-ADOPTION-CHECKLIST.md` | `<project>/docs/PROJECT-ADOPTION-CHECKLIST.md` | DFW compliance gate (MVC + FC scoring) |
 
 ### Step 6: Write Structural Files
 
