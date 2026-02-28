@@ -44,6 +44,50 @@ These nine principles are the foundation of DFW. Every rule, convention, and pro
 | P8 | **Tools Are Fit-for-Purpose** | Right tool for the right job. Use the tool assignment table in the model-specific file. |
 | P9 | **Measure Before Optimizing** | Don't optimize what you haven't measured. |
 
+### P1 Addendum — Context Lifecycle
+
+*Amendment: 2026-02-28. Appended to P1. Original principle text above is unchanged.*
+
+Context has a lifecycle. All four stages are mandatory. Skipping any stage causes context debt.
+
+| Stage | Action | Where |
+|-------|--------|-------|
+| **Capture** | Write it down during or immediately after the session | Journals, handoffs, `context/_DECISIONS_LOG.md` |
+| **Organize** | Structure it so it can be found and fed | `plans/`, `prompts/handoffs/`, `context/`, consistent naming, DFW tags |
+| **Feed** | Load it into agent context at session start | `CLAUDE.md`, `_ACTIVE_CONTEXT.md`, handoff stack, Operating Manual |
+| **Archive** | Move stale context out of the active feed | `archive/` directory — never delete, always archive (see Section 4.1) |
+
+The Archive stage is the mandatory prune of the active context feed. Stale handoffs, outdated plans, and superseded specs pollute future sessions if left in place. Archive does not mean delete — it means move to `archive/` within the project directory, preserving the file permanently.
+
+**Context tiers by lifecycle:**
+- **Session context** — lives in the agent context window; dies when the session ends. MUST be captured before close.
+- **Project context** — lives in DFW project directories; survives session boundaries.
+- **Global context** — lives in the Obsidian vault and Constitution; survives project boundaries.
+
+### P4 Addendum — SPEC as AI Compiler
+
+*Amendment: 2026-02-28. Appended to P4. Original principle text above is unchanged.*
+
+SPECs (the Constitution, `CLAUDE.md`, Operating Manual, task handoffs) function as a compiler for AI output. Just as a compiler constrains source code to produce correct machine code, SPECs constrain AI generation to produce architecturally correct output. This is why P4 (Explicit Over Implicit) is not merely a documentation preference — it is a quality control mechanism.
+
+| SPEC Function | What It Does |
+|--------------|--------------|
+| Prevents hallucination | Strict scoping constrains AI output to architectural reality |
+| Enforces compliance | Rules are checked at generation time — QA shifts entirely left |
+| Controls entropy | High velocity does not generate proportional technical debt |
+| Enables composition | Skills and rules compose hierarchically without conflict |
+| Preserves architecture | No drift — every AI action is scoped to its boundary |
+
+**SPEC Hierarchy** — each layer can extend but MUST NOT override the layer above it:
+
+| Layer | Scope | Examples |
+|-------|-------|----------|
+| **Global SPEC** | All agents, all projects | `DFW-CONSTITUTION.md` — immutable first principles |
+| **Project SPEC** | One project, all agents on it | `CLAUDE.md`, `DFW-OPERATING-MANUAL.md` — project behavioral rules and workflow |
+| **Local SPEC** | Immediate task | Task handoffs, skills — granular execution context |
+
+Violating the hierarchy (a Local SPEC overriding a Global SPEC) is a P7 (Scope Boundaries Are Sacred) violation, not just a P4 violation.
+
 ---
 
 ## 2. Mandatory Reads
@@ -184,6 +228,44 @@ These nine principles are the foundation of DFW. Every rule, convention, and pro
 - Commands: `uv venv`, `uv pip install`, `uv pip freeze`.
 
 > **Derives from:** P8 (Tools Are Fit-for-Purpose)
+
+### RULE: Load the Full Governance Stack at Session Start
+
+*Amendment: 2026-02-28. Documents structure that already exists in DFW; makes it an enforceable directive.*
+
+The DFW governance system is a four-layer stack. Agents MUST load all four layers at the start of every session, in order. Skipping any layer is a P1 violation.
+
+| Layer | File | What It Governs |
+|-------|------|-----------------|
+| **Constitution** | `docs/DFW-CONSTITUTION.md` | Universal first principles. All agents, all projects. Most immutable. |
+| **Model file** | `CLAUDE.md` (or equivalent) | Agent-specific behavioral rules and capabilities for this project. |
+| **Operating Manual** | `docs/DFW-OPERATING-MANUAL.md` | Workflow process — how sessions run, how tools are used, how artifacts are sequenced. |
+| **Personal Config** | `.dfw/personal-config.md` | Environment-specific paths, drive aliases, MCP roots. Most customizable. |
+
+**Critical distinction**: The model file (`CLAUDE.md`) governs *agent behavior* — rules the agent follows, constraints, capabilities. The Operating Manual governs *workflow process* — how phases run, how tools are used. These are separate concerns. Do not conflate them.
+
+**Enforcement rules** (no lower layer may override these):
+- Agents MUST NOT delete files without explicit user decision
+- Agents MUST NOT read, output, or persist secrets or credentials
+- Agents MUST run a retrospective every session — this feeds the flywheel (P6)
+- Scope boundaries are sacred — local cannot override global (P7)
+- The full governance stack MUST be loaded at every session start
+
+> **Derives from:** P1 (Context Is Currency), P4 (Explicit Over Implicit), P7 (Scope Boundaries Are Sacred)
+
+### RULE: Constitution Is Append-Only
+
+*Amendment: 2026-02-28.*
+
+- Section 1 (Principles) and Section 3 (Agent Behavioral Rules) of the DFW Constitution MUST only be appended to.
+- Existing principles and rules MUST NOT be rewritten, replaced, or removed.
+- If a principle requires clarification, a dated addendum is appended beneath the original text. The original text is preserved exactly as written.
+- New principles and rules are added at the end of their respective sections with a dated amendment note.
+- This rule applies to the canonical constitution in the central DFW repository.
+- Changes to other DFW documents (Operating Manual, Glossary, templates) are permitted but MUST be deliberate: traced to a principle, non-contradictory, and recorded in version history.
+- **Amendment process**: new principles are validated in a local project constitution before being proposed to the central repository via pull request. Direct commits to the constitution are not permitted.
+
+> **Derives from:** P4 (Explicit Over Implicit), P1 (Context Is Currency)
 
 ---
 
@@ -355,6 +437,7 @@ After loading context and assigning persona, display:
 | 0.6.0 | 2026-02-20 | Progressive state protocol, resume-first, drive equivalence directive |
 | 0.7.0 | 2026-02-20 | **Hub restructure + Model split.** Universal constitution extracted to `DFW-CONSTITUTION.md`. Model-specific files in `Tools/Model/`. Hub consolidated: `X:\DFW\Vault` (Obsidian) + `X:\DFW\Tools` (distribution). |
 | 0.8.0 | 2026-02-20 | **Project ID (PID) system.** Every project gets a unique `PID-XXXXX` identifier. PID in project.json, vault stubs, and global registry. |
+| 0.9.0 | 2026-02-28 | **Four amendments — all additive.** (1) P1 Addendum: Context Lifecycle (Capture/Organize/Feed/Archive) — formalizes lifecycle stages, renames CS 'Prune' to 'Archive' to match existing Section 4.1 vocabulary. (2) P4 Addendum: SPEC as AI Compiler — explains mechanically why Explicit Over Implicit prevents drift; adds SPEC Hierarchy (Global/Project/Local). (3) New rule: Load the Full Governance Stack at Session Start — documents the four-layer stack (Constitution/CLAUDE.md/Operating Manual/Personal Config) as an enforceable directive. (4) New rule: Constitution Is Append-Only — Section 1 and Section 3 are append-only; amendment process requires local validation before central PR. |
 
 ---
 
