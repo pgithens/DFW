@@ -143,10 +143,11 @@ SESSION CLOSE (Operating Manual Section 8)
     Fix any BLOCK-level failures
     Record scorecard in _ACTIVE_CONTEXT.md
   ─────────────────────────────────────────────
-  Step 15: Create journal entry (Obsidian vault)
-  Step 16: Write handoff (if tool transition)
-  Step 17: Archive state file (if applicable)
-  Step 18–21: Flywheel feedback tags
+  Step 16: Run session retrospective (3 questions + root cause + actions)
+  Step 17: Create journal entry (Obsidian vault) — include retrospective output
+  Step 18: Write handoff (if tool transition)
+  Step 19: Archive state file (if applicable)
+  Step 20–23: Flywheel feedback tags
 ```
 
 ---

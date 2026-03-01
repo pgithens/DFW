@@ -224,15 +224,42 @@ Every working session follows this pattern. All agents MUST follow this regardle
     - Completed tasks → `#status/done` + `@completed()` timestamp
     - Discovered tasks → new entry with `#status/backlog #priority/<level> #source/session`
 15. **Run DFW Doctor** — execute the checklist at `X:\DFW\Tools\templates\DFW-DOCTOR-CHECKLIST.md`. Fix any BLOCK-level failures before continuing. Record the scorecard in `context/_ACTIVE_CONTEXT.md`.
-16. If significant work: create or suggest a journal entry in the Obsidian vault
-17. If tool transition needed: write a handoff to `prompts/handoffs/`
-18. If a state file exists and all steps are complete, archive it (see Section 19)
+16. **Run session retrospective** — three questions, answered in order. Do not skip. This is how the flywheel turns.
+
+    **A. What worked?**
+    List approaches, decisions, or patterns that were effective. Note what to reinforce.
+
+    **B. What didn't work?**
+    List problems, inefficiencies, or mistakes. Be specific — vague answers produce vague actions.
+
+    **C. Why?** (Root cause — ask why at least three times before accepting an answer)
+    Categorize each root cause:
+    - **Systemic** — a process, rule, or tool needs to change
+    - **Individual** — a specific mistake or knowledge gap
+    - **External** — a dependency or constraint outside your control
+
+    **Convert insights to actions** — every identified root cause MUST produce at least one action:
+
+    | Root Cause Type | Action | Where |
+    |----------------|--------|-------|
+    | Systemic — process | Update workflow or add rule | Operating Manual, `CLAUDE.md` |
+    | Systemic — tooling | Improve or replace tool | Personal config, scripts |
+    | Systemic — architecture | Refactor or redesign | ADR, `plans/_TODO.md` |
+    | Individual — knowledge gap | Document the lesson | `CLAUDE.md` |
+    | Individual — mistake | Add guardrail | `CLAUDE.md`, checklist |
+    | External — dependency | Document mitigation | Project docs, `plans/_TODO.md` |
+
+    Retrospective output lands in the journal entry (Step 17). Any action items go to `plans/_TODO.md` with `#source/review #priority/<level>`. Patterns worth preserving go to the Skills Library.
+
+17. If significant work: create or suggest a journal entry in the Obsidian vault — include retrospective output from Step 16
+18. If tool transition needed: write a handoff to `prompts/handoffs/`
+19. If a state file exists and all steps are complete, archive it (see Section 19)
 
 **FLYWHEEL FEEDBACK:**
-19. Did we hit methodology friction? → Tag `#source/dfw-feedback #route/dfw`
-20. Did ambiguity arise? → Already auto-routed via `#source/ambiguity #route/dfw` (step 11)
-21. Did a rule fail or prove insufficient? → Propose an amendment with rationale
-22. Did we discover a reusable pattern? → Capture it as a skill
+20. Did we hit methodology friction? → Tag `#source/dfw-feedback #route/dfw`
+21. Did ambiguity arise? → Already auto-routed via `#source/ambiguity #route/dfw` (step 11)
+22. Did a rule fail or prove insufficient? → Propose an amendment with rationale
+23. Did we discover a reusable pattern? → Capture it as a skill
 
 ---
 
