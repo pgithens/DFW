@@ -42,6 +42,8 @@ All work exists at one of three scope levels. The scope level determines where a
 
 Every DFW project MUST have this directory structure. The DFW Extension scaffolds it automatically. If adopting an existing project, these directories MUST be created.
 
+**Two-tier compliance model:** Core workflow directories (`.dfw`, `docs`, `plans`, `prompts`, `context`) are strictly required — their absence indicates a non-compliant project. Contextual directories (`research`, `scripts`, `skills`, `tests`) are expected but not blocking for early-stage projects where that work has not yet begun. Validation tooling (e.g. `Validate-Structure.ps1`) treats the first group as FAIL and the second as WARN when missing.
+
 ```
 <project-root>/
 ├── .dfw/                    # DFW metadata — project identity, constitution
@@ -60,6 +62,7 @@ Every DFW project MUST have this directory structure. The DFW Extension scaffold
 │   └── _DECISIONS_LOG.md    # Running log of architectural/design decisions
 ├── research/                # Research artifacts, analysis, reference material
 ├── scripts/                 # Automation, hooks, utility scripts
+├── skills/                  # Project-local skills — patterns specific to this project
 ├── tests/                   # Test artifacts
 ├── CLAUDE.md                # Project-specific agent constitution
 └── README.md                # Project overview
@@ -281,7 +284,7 @@ All persisted artifacts (except structural `_` files) follow this naming convent
 | `prompt` | Reusable prompts, system prompts | `prompts/` |
 | `handoff` | Context handoffs between tools/sessions | `prompts/` |
 | `research` | Research findings, literature reviews | `research/` |
-| `analysis` | Analysis, deep dives | `research/` |
+| `analysis` | Analysis, deep dives. Use `subtype: case-study` in frontmatter for pattern promotion evidence (see Section 15.4) | `research/` |
 | `retro` | Retrospectives, post-session learnings | `context/` |
 | `context` | Active context snapshots | `context/` |
 | `decision` | Decision records | `context/` |
@@ -385,13 +388,147 @@ The flywheel only works if:
 
 ## 15. Skills Library
 
-> **PLACEHOLDER — To be expanded**
->
-> Covers the reusable patterns catalog:
-> - Where skills live (global vs project scope)
-> - How skills are captured from session work
-> - How agents discover and apply existing skills
-> - Naming and indexing conventions
+The Skills Library is the DFW reusable patterns catalog. It is the mechanism by which
+individual session discoveries become permanent portfolio-level capability. Every skill
+in the library is a pattern that has been proven in practice and promoted for reuse.
+
+### 15.1 What a Skill Is
+
+A skill is a documented, reusable pattern for doing something well in a specific
+situation. Skills are distinct from rules:
+
+| | Rule | Skill |
+|-|------|-------|
+| **Purpose** | Behavioral directive — what MUST or MUST NOT happen | Pattern — how to do something well |
+| **Application** | Unconditional — always enforced | Deliberate — agent recognizes situation and applies |
+| **Source** | Constitution amendment process | Retrospective promotion |
+| **Lifecycle** | Stable and authoritative | Living — refined as better approaches emerge |
+| **Example** | "cd-before-git on all git operations" | "How to run a pre-flight check on a new artifact" |
+
+A rule says *you must do X*. A skill says *when you're in situation Y, here's the
+proven approach*. Skills often implement rules — the rule is the obligation, the
+skill is the craft of fulfilling it well.
+
+### 15.2 Where Skills Live
+
+Skills exist at two scopes, following the same two-tier model as rules:
+
+| Scope | Location | Who Can Read It | When to Use |
+|-------|----------|-----------------|-------------|
+| **Global** | `Tools/skills/` | All agents on all projects (via MCP or scaffold copy) | Patterns proven across multiple projects |
+| **Project** | `<project>/skills/` | All agents on this project | Patterns specific to this project, or not yet promoted |
+
+Cursor accesses skills via `.cursor/skills/` — a synced copy, not the canonical location:
+- Global skills are copied from `Tools/skills/` into `<project>/.cursor/skills/` at scaffold time
+- Project skills are copied from `<project>/skills/` into `<project>/.cursor/skills/` by `Sync-Skills.ps1`
+- `.cursor/skills/` is a consumption path — skills are never authored there directly
+
+### 15.3 Skill File Format
+
+All skill files follow this naming and structure convention:
+
+**Naming:** `skill-<slug>.md` — no sequence number, skills are not sequenced artifacts.
+The slug is kebab-case and descriptive: `skill-preflight-check.md`, `skill-implementation-handoff.md`.
+
+**Required frontmatter:**
+```yaml
+---
+type: skill
+scope: global | project
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+status: active | deprecated
+related_rule: "Rule name if this skill implements a rule, or n/a"
+tags: [skill, scope/global]
+---
+```
+
+**Required sections:**
+
+```markdown
+# Skill — [Name]
+
+## Situation
+When to reach for this skill. Be specific — vague triggers produce vague application.
+
+## Approach
+Step-by-step pattern. Numbered if order matters, bulleted if not.
+
+## Why It Works
+Rationale. What principle(s) does this implement? What failure does it prevent?
+
+## When NOT to Use It
+Counterindications. Every skill has limits — document them.
+
+## Example
+Concrete example of the skill in practice.
+
+## Related Rule
+Rule this skill implements, if any. Reference by name.
+
+## Related Skills
+Other skills that compose well with this one, if any.
+```
+
+### 15.4 Skill Lifecycle — Capture to Promotion
+
+Skills originate in session retrospectives and follow this promotion path:
+
+```
+Session work
+    → Retrospective Section 3 (pattern identified, scope: local)
+        → <project>/skills/skill-<slug>.md  ← creatable from single session
+            → research/NNN-analysis-<slug>.md with subtype: case-study
+              (evidence assembled across ≥2 sessions, promotion argument made)
+                → Tools/skills/skill-<slug>.md (global promotion accepted)
+                    → Copied to all future project .cursor/skills/ at scaffold
+```
+
+**Case study as bridge:** The `research/NNN-analysis-<slug>.md` artifact (using
+`subtype: case-study`) is the evidence document that justifies *global* promotion.
+A project skill can be created from a single session — the case study is only
+required before elevating a skill from project scope to global scope. It references
+retrospective signals across ≥2 sessions, analyzes what is consistent vs. variable,
+and produces a promotion recommendation with a proposed skill stub.
+See `Tools/templates/CASE-STUDY-TEMPLATE.md` for the full template.
+
+**Promotion criteria** — a project skill is ready for global promotion when:
+- It has been applied successfully in at least two distinct sessions
+- It does not conflict with any existing global skill or rule
+- It is written at a level of abstraction that applies beyond this project
+- A pre-flight check passes: principle trace, no contradictions, scope fit
+
+**Deprecation:** When a skill is superseded by a better approach, update its
+`status` frontmatter to `deprecated` and add a `superseded_by` field pointing
+to the replacement. Do not delete deprecated skills — they are historical record.
+
+### 15.5 How Agents Discover and Apply Skills
+
+**At session start:** Agents do not need to read every skill file. Skills are
+reach-for-it resources, not mandatory reads. The exception: if a handoff or active
+context references a specific skill, read it before beginning that work.
+
+**During work:** When an agent recognizes a situation that matches a skill's
+`## Situation` description, it SHOULD apply the skill's approach rather than
+inventing a new one. This is how the library prevents reinvention.
+
+**Discovery:** When facing a non-trivial task, agents SHOULD scan skill file names
+in `Tools/skills/` and `<project>/skills/` for relevant matches before proceeding.
+A 30-second scan is cheaper than rediscovering a pattern the project already solved.
+
+**Contribution:** When a session produces a reusable pattern not already in the
+library, agents SHOULD create a skill file in `<project>/skills/` and flag it in
+the retrospective Section 3 (Patterns and Signals) with `scope: local`. Promotion
+to global is a human decision made at retrospective review time.
+
+### 15.6 Skills Index
+
+The global skills index is maintained in `Tools/skills/README.md`. It lists all
+global skills with a one-line summary of each skill's situation trigger. Update
+the index whenever a skill is added, promoted, or deprecated.
+
+Project-local skills do not require a separate index — the `<project>/skills/`
+directory listing is sufficient given the smaller scope.
 
 ---
 
@@ -520,6 +657,7 @@ Create all directories. The exact tree depends on project type and architecture.
 │   └── retrospectives/
 ├── research/
 │   └── sources/
+├── skills/
 └── scripts/
     ├── scaffold/
     └── hooks/
@@ -618,6 +756,10 @@ Copy these files from the Tool repository into the new project. If a source file
 | `X:\DFW\Tools\templates\DEBUG-POSTMORTEM-TEMPLATE.md` | `<project>/context/retrospectives/_POSTMORTEM-TEMPLATE.md` | Reference copy for debug postmortems |
 | `X:\DFW\Tools\templates\FOUR-VECTOR-QUICK-REFERENCE.md` | `<project>/docs/FOUR-VECTOR-QUICK-REFERENCE.md` | Quick reference card |
 | `X:\DFW\Tools\templates\PROJECT-ADOPTION-CHECKLIST.md` | `<project>/docs/PROJECT-ADOPTION-CHECKLIST.md` | DFW compliance gate (MVC + FC scoring) |
+| `X:\DFW\Tools\templates\ADR-TEMPLATE.md` | `<project>/docs/ADR/_TEMPLATE.md` | Reference copy — rename to NNN-adr-slug.md when creating real ADRs |
+| `X:\DFW\Tools\templates\RETROSPECTIVE-TEMPLATE.md` | `<project>/context/retrospectives/_RETRO-TEMPLATE.md` | Reference copy for session retrospectives |
+| `X:\DFW\Tools\skills\*.md` (ALL `.md` files) | `<project>/.cursor/skills/<filename>` | Copy each global skill file for Cursor-native access |
+| `X:\DFW\Tools\templates\CASE-STUDY-TEMPLATE.md` | `<project>/research/_CASE-STUDY-TEMPLATE.md` | Reference copy for pattern promotion evidence |
 
 ### Step 6: Write Structural Files
 
@@ -671,21 +813,10 @@ tags: [<name>, architecture]
 ```
 
 #### `docs/ADR/_TEMPLATE.md`
-```markdown
----
-type: adr
-created: <date>
-status: proposed
----
 
-# ADR — <Title>
-
-## Context
-
-## Decision
-
-## Consequences
-```
+> Copied from `X:\DFW\Tools\templates\ADR-TEMPLATE.md` in Step 5.
+> Do not redefine inline — the canonical template lives in `Tools/templates/`.
+> Rename to `NNN-adr-slug.md` when creating real ADRs.
 
 #### `plans/_TODO.md`
 ```markdown

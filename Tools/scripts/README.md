@@ -33,3 +33,31 @@ The script classifies `.md` files by name into: **retrospective**, **journal**, 
 ### Front matter (optional)
 
 In YAML front matter, the script reads `source_prompt`, `created`, `description`, `phase`, `iteration`, etc. Use `phase: 2` or `iteration: 1` for filtering in Obsidian/Claude.
+
+---
+
+## Sync-Skills.ps1
+
+Copies global skills from `Tools/skills/` and project-local skills from `<project>/skills/` into `<project>/.cursor/skills/` for Cursor-native consumption. Per Operating Manual Section 15.2. When the same filename exists in both sources, project-local wins.
+
+**Parameters:** `-ProjectRoot`, `-ToolsRoot`, `-TargetDirectory` (required), `-DryRun` (optional).
+
+```powershell
+# From Tools/scripts/ (or project root)
+.\Sync-Skills.ps1 -ProjectRoot "C:\...\DFWP" -ToolsRoot "C:\...\DFW\Tools" -TargetDirectory "C:\...\GenAI"
+
+# Preview only
+.\Sync-Skills.ps1 -ProjectRoot "C:\...\DFWP" -ToolsRoot "C:\...\DFW\Tools" -TargetDirectory "C:\...\GenAI" -DryRun
+```
+
+---
+
+## Validate-Structure.ps1
+
+Read-only validation of a project's directory structure against DFW Operating Manual Section 3. Outputs PASS / WARN / FAIL per directory and file, plus a summary scorecard. Exit code 0 if no FAIL, non-zero otherwise.
+
+**Parameters:** `-ProjectRoot`, `-TargetDirectory` (required). Does not take `-ToolsRoot` — the Section 3 spec is hardcoded.
+
+```powershell
+.\Validate-Structure.ps1 -ProjectRoot "C:\...\DFWP" -TargetDirectory "C:\...\GenAI"
+```
