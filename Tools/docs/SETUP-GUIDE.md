@@ -11,11 +11,14 @@ Before you begin, make sure you have:
 | Tool | Required | Download |
 |------|----------|----------|
 | **Git** | Yes | https://git-scm.com/downloads |
-| **Node.js** (LTS) | Yes | https://nodejs.org — needed for MCP servers (`npx`) |
+| **Node.js** (LTS) | Yes | **Windows (recommended):** `winget install OpenJS.NodeJS.LTS`<br>**Other / manual:** https://nodejs.org — needed for MCP servers (`npx`) |
 | **PowerShell 7.0+** | Yes | https://github.com/PowerShell/PowerShell/releases — Windows built-in 5.1 is NOT sufficient |
 | **Obsidian** | Yes | https://obsidian.md — free, no account required |
 | **Claude Desktop** | Yes | https://claude.ai/download |
 | **Cursor** (or VS Code) | Yes | https://cursor.com or https://code.visualstudio.com |
+
+> **After installing Node.js**, close and reopen ALL terminal windows and IDEs.
+> PATH changes are not picked up by sessions that were open before the install.
 
 ---
 
@@ -110,6 +113,9 @@ The vault comes pre-configured with:
 | `cao` | **Cao** | `cao` | Canvas advanced objects |
 | `large language models` | **Large Language Models** | `large-language-models` | *(Optional)* LLM integration |
 
+> **Windows:** The `obsidian-mcp` package by StevenStavrakis hangs indefinitely on Windows.
+> Use `obsidian-mcp-server` in Claude Desktop config instead (see Step 8).
+
 5. After installing all plugins, **enable each one** by toggling them on in the Community plugins list.
 
 ---
@@ -126,7 +132,18 @@ This is the bridge between Claude Desktop and your Obsidian vault. **Do not skip
 4. Note the **port** (default: `27124`) — leave it as-is unless you have a conflict
 5. Make sure the plugin is **enabled** (toggled on)
 
-**Test it:** Open a browser and go to `http://localhost:27124` — you should see the REST API documentation page. If you set an API key, requests require the header `Authorization: Bearer <your-key>`.
+**Test it:** Two-stage verification:
+- **Stage 1 (baseline — confirms plugin is running):** Open `https://localhost:27124` in a browser — you should see the REST API documentation page. Browsers may show a certificate warning for self-signed localhost; accept it to proceed, this is expected.
+- **Stage 2 (after enabling HTTP — confirms HTTP is working):** Run this PowerShell command:
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:27123" -Headers @{Authorization = "Bearer <YOUR_API_KEY>"}
+```
+A successful response confirms all four in one shot: HTTP is enabled, port is correct, endpoint is live, and API key is accepted.
+
+> **HTTP required for MCP:** The Local REST API plugin defaults to HTTPS (port 27124).
+> HTTP is disabled by default. To enable it, go to plugin settings and toggle
+> "Enable Non-Encrypted (HTTP) Server". The HTTP port defaults to 27123.
+> Use the PowerShell command above to confirm HTTP is working before proceeding.
 
 ---
 
@@ -150,12 +167,22 @@ Claude Desktop uses MCP (Model Context Protocol) servers to access your files an
 ### 8a: Locate the config file
 
 ```
-Windows:  %APPDATA%\Claude\claude_desktop_config.json
-macOS:    ~/Library/Application Support/Claude/claude_desktop_config.json
-Linux:    ~/.config/Claude/claude_desktop_config.json
+Windows (non-Store):  %APPDATA%\Claude\claude_desktop_config.json
+Windows (Store):      %LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\Claude\claude_desktop_config.json
+macOS:                ~/Library/Application Support/Claude/claude_desktop_config.json
+Linux:                ~/.config/Claude/claude_desktop_config.json
 ```
 
-On Windows, press `Win+R`, type `%APPDATA%\Claude`, and press Enter. Open `claude_desktop_config.json` in any text editor. If the file doesn't exist, create it.
+On Windows: press `Win+R` and type the path for your install type, then press Enter:
+- **Non-Store installs:** `%APPDATA%\Claude`
+- **Windows Store installs:** `%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\Claude`
+
+Open `claude_desktop_config.json` in any text editor. If the file doesn't exist, create it.
+
+> **Finding the Store config path:** The package ID segment (`Claude_pzs8sxrjxfjjc`) may vary between machines. To discover the path:
+> ```powershell
+> Get-ChildItem -Path $env:LOCALAPPDATA -Recurse -Filter "claude_desktop_config.json" -ErrorAction SilentlyContinue
+> ```
 
 ### 8b: Understand the three-server architecture
 
@@ -166,7 +193,7 @@ The DFW Extension expects **three filesystem MCP servers** plus the Obsidian con
 | `dfw-filesystem` | DFW infrastructure | Your DFW root and DFWP project paths |
 | `services-filesystem` | Shared utilities and long-lived services | Paths to service projects (add later as needed) |
 | `projects-filesystem` | Individual project workspaces | Paths to your project directories (add later as needed) |
-| `obsidian-mcp-tools` | Obsidian vault access | Connects Claude to your Obsidian notes |
+| `obsidian-mcp` | Obsidian vault access | Connects Claude to your Obsidian notes |
 
 > **Important:** The `@modelcontextprotocol/server-filesystem` package automatically
 > grants access to ALL subdirectories under any root path you specify. You only need
@@ -175,6 +202,9 @@ The DFW Extension expects **three filesystem MCP servers** plus the Obsidian con
 > redundant and makes the config harder to maintain.
 
 ### 8c: Paste the MCP configuration
+
+> **Windows warning:** The `obsidian-mcp` package by StevenStavrakis hangs indefinitely
+> on Windows and should not be used. Use `obsidian-mcp-server` instead (see config below).
 
 A template is provided at `Tools/templates/claude-desktop-config-template.json` in your DFW directory. Copy its contents into your config file, then replace the placeholders:
 
@@ -204,11 +234,12 @@ A template is provided at `Tools/templates/claude-desktop-config-template.json` 
         "@modelcontextprotocol/server-filesystem"
       ]
     },
-    "obsidian-mcp-tools": {
+    "obsidian-mcp": {
       "command": "npx",
-      "args": ["-y", "obsidian-mcp-tools"],
+      "args": ["-y", "obsidian-mcp-server"],
       "env": {
-        "OBSIDIAN_API_KEY": "<YOUR_OBSIDIAN_REST_API_KEY>"
+        "OBSIDIAN_API_KEY": "<YOUR_OBSIDIAN_REST_API_KEY>",
+        "OBSIDIAN_BASE_URL": "<YOUR_OBSIDIAN_BASE_URL>"
       }
     }
   }
@@ -228,6 +259,7 @@ The `projects-filesystem` server points at your Target Directory root, granting 
 | `<YOUR_DFW_ROOT>` | Full path to your DFW directory (use `\\` on Windows) | `C:\\Projects\\DFW` |
 | `<YOUR_DFWP_PATH>` | Full path to your DFWP project | `C:\\Projects\\DFWP` |
 | `<YOUR_OBSIDIAN_REST_API_KEY>` | The API key from Step 6 | `abc123mykey` |
+| `<YOUR_OBSIDIAN_BASE_URL>` | HTTP URL for Local REST API (match port from Step 6) | `http://127.0.0.1:27123` |
 
 **Important:** On Windows, paths in JSON use double backslashes: `C:\\Projects\\DFW`, not `C:\Projects\DFW`.
 
@@ -247,7 +279,7 @@ Claude running in the background with the old config.
 
 In a new Claude Desktop conversation, Claude should now be able to:
 - Read and write files in your DFW and DFWP directories (via `dfw-filesystem`)
-- Search and read your Obsidian vault notes (via `obsidian-mcp-tools`)
+- Search and read your Obsidian vault notes (via `obsidian-mcp`)
 
 If Claude says it can't access files, double-check your paths and API key in the config.
 
@@ -279,7 +311,7 @@ DFW = Development Flywheel. It is the mandatory project methodology.
 
 6. Under **Connectors**, enable the MCP servers you configured:
    - `dfw-filesystem`
-   - `obsidian-mcp-tools`
+   - `obsidian-mcp`
 
 ---
 
@@ -339,6 +371,10 @@ git push -u origin main
 - Make sure you're running PowerShell 7.0+ (`$PSVersionTable.PSVersion`)
 - Make sure Git is installed and in your PATH
 - Run with `-Force` to overwrite existing files if re-running
+
+### npx not found after installing Node.js
+Close and fully reopen your terminal or IDE. PATH changes from Node.js installation
+are not available in sessions that were already open when Node.js was installed.
 
 ---
 

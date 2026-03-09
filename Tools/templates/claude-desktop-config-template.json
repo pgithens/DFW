@@ -17,11 +17,12 @@
         "<TARGET_DIR>"
       ]
     },
-    "obsidian-mcp-tools": {
+    "obsidian-mcp": {
       "command": "npx",
-      "args": ["-y", "obsidian-mcp-tools"],
+      "args": ["-y", "obsidian-mcp-server"],
       "env": {
-        "OBSIDIAN_API_KEY": "<YOUR_OBSIDIAN_REST_API_KEY>"
+        "OBSIDIAN_API_KEY": "<YOUR_OBSIDIAN_REST_API_KEY>",
+        "OBSIDIAN_BASE_URL": "<YOUR_OBSIDIAN_BASE_URL>"
       }
     }
   }
