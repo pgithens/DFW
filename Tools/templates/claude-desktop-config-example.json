@@ -25,12 +25,13 @@
         "C:\\Projects"
       ]
     },
-    "obsidian-mcp-tools": {
-      "_purpose": "Connects Claude to Obsidian vault via Local REST API plugin (must be running)",
+    "obsidian-mcp": {
+      "_purpose": "Connects Claude to Obsidian vault via Local REST API plugin (obsidian-mcp-server package; must be running)",
       "command": "npx",
-      "args": ["-y", "obsidian-mcp-tools"],
+      "args": ["-y", "obsidian-mcp-server"],
       "env": {
-        "OBSIDIAN_API_KEY": "PASTE_KEY_FROM_OBSIDIAN_REST_API_PLUGIN_SETTINGS"
+        "OBSIDIAN_API_KEY": "PASTE_KEY_FROM_OBSIDIAN_REST_API_PLUGIN_SETTINGS",
+        "OBSIDIAN_BASE_URL": "http://127.0.0.1:27123"
       }
     }
   }

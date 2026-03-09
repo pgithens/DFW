@@ -36,13 +36,13 @@ Claude Desktop fails to start or MCP servers don't appear after editing the conf
 
 <AccordionGroup>
 <Accordion title="Symptoms">
-Claude cannot search or read Obsidian vault notes, or the `obsidian-mcp-tools` server shows errors.
+Claude cannot search or read Obsidian vault notes, or the `obsidian-mcp` server shows errors.
 </Accordion>
 <Accordion title="Solutions">
 - **Obsidian must be running** — The REST API only works while Obsidian is open with the vault loaded. It is not a background service.
 - **Local REST API plugin** — Must be both installed AND enabled in Settings → Community plugins.
 - **API key mismatch** — Verify the API key in Obsidian's Local REST API settings matches exactly what's in your `claude_desktop_config.json` under `OBSIDIAN_API_KEY`.
-- **Test the endpoint** — Open `http://localhost:27124` in a browser. You should see the REST API docs page. If not, the plugin isn't running correctly.
+- **Test the endpoint** — Two-stage check: (1) Open `https://localhost:27124` in a browser for the REST API docs (accept the self-signed cert warning). (2) After enabling HTTP in plugin settings, run `Invoke-RestMethod -Uri "http://127.0.0.1:27123" -Headers @{Authorization = "Bearer <YOUR_API_KEY>"}` in PowerShell to confirm HTTP is working.
 </Accordion>
 </AccordionGroup>
 
