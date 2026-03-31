@@ -59,15 +59,23 @@ function Find-UpwardFile {
         [string]$StartPath,
 
         [Parameter(Mandatory = $true)]
-        [string]$RelativePath
+        [string]$RelativePath,
+
+        [string]$StopAt
     )
 
     $current = [System.IO.Path]::GetFullPath($StartPath)
+    $stopBoundary = if ($StopAt) { [System.IO.Path]::GetFullPath($StopAt) } else { $null }
 
     while ($true) {
         $candidate = Join-Path $current $RelativePath
         if (Test-Path -LiteralPath $candidate) {
             return $candidate
+        }
+
+        # Stop if we have reached the boundary directory
+        if ($stopBoundary -and $current -eq $stopBoundary) {
+            break
         }
 
         $parent = Split-Path -Path $current -Parent
@@ -147,14 +155,22 @@ function New-RuntimeConfigFromTemplate {
     $dfwRootAlias = Convert-RealPathToAlias -Path $dfwRootReal -SubstMap $SubstMap
     $vaultRootAlias = Convert-RealPathToAlias -Path $vaultRootReal -SubstMap $SubstMap
     $runtimeContent = Get-Content -LiteralPath $templatePath -Raw
+    # Escape backslashes for JSON string values before substitution
+    # PowerShell -replace uses regex: '\\' matches one backslash, '\\' in replacement emits two chars (\+\)
+    $jsonProjectRootReal  = $projectRootReal  -replace '\\', '\\'
+    $jsonProjectRootAlias = $projectRootAlias  -replace '\\', '\\'
+    $jsonDfwRootReal      = $dfwRootReal       -replace '\\', '\\'
+    $jsonDfwRootAlias     = $dfwRootAlias      -replace '\\', '\\'
+    $jsonVaultRootReal    = $vaultRootReal      -replace '\\', '\\'
+    $jsonVaultRootAlias   = $vaultRootAlias     -replace '\\', '\\'
     $runtimeContent = $runtimeContent -replace '\{\{PROJECT_NAME\}\}', $ProjectName
     $runtimeContent = $runtimeContent -replace '\{\{PERSONA\}\}', $Persona
-    $runtimeContent = $runtimeContent -replace '\{\{PROJECT_PATH_REAL\}\}', $projectRootReal
-    $runtimeContent = $runtimeContent -replace '\{\{PROJECT_PATH_ALIAS\}\}', $projectRootAlias
-    $runtimeContent = $runtimeContent -replace '\{\{DFW_ROOT_REAL\}\}', $dfwRootReal
-    $runtimeContent = $runtimeContent -replace '\{\{DFW_ROOT_ALIAS\}\}', $dfwRootAlias
-    $runtimeContent = $runtimeContent -replace '\{\{VAULT_PATH_REAL\}\}', $vaultRootReal
-    $runtimeContent = $runtimeContent -replace '\{\{VAULT_PATH_ALIAS\}\}', $vaultRootAlias
+    $runtimeContent = $runtimeContent -replace '\{\{PROJECT_PATH_REAL\}\}', $jsonProjectRootReal
+    $runtimeContent = $runtimeContent -replace '\{\{PROJECT_PATH_ALIAS\}\}', $jsonProjectRootAlias
+    $runtimeContent = $runtimeContent -replace '\{\{DFW_ROOT_REAL\}\}', $jsonDfwRootReal
+    $runtimeContent = $runtimeContent -replace '\{\{DFW_ROOT_ALIAS\}\}', $jsonDfwRootAlias
+    $runtimeContent = $runtimeContent -replace '\{\{VAULT_PATH_REAL\}\}', $jsonVaultRootReal
+    $runtimeContent = $runtimeContent -replace '\{\{VAULT_PATH_ALIAS\}\}', $jsonVaultRootAlias
     $runtimeContent = $runtimeContent -replace '\{\{WSL_PROJECT_ROOT\}\}', (Convert-WindowsPathToWsl -Path $projectRootReal)
 
     $runtimeDirectory = Split-Path -Path $RuntimeConfigPath -Parent
@@ -354,7 +370,7 @@ try {
     $runtimeConfigPath = if ($RuntimeConfig) {
         [System.IO.Path]::GetFullPath($RuntimeConfig)
     } else {
-        Find-UpwardFile -StartPath $requestedTargetDir -RelativePath '.dfw\runtime.json'
+        Find-UpwardFile -StartPath $requestedTargetDir -RelativePath '.dfw\runtime.json' -StopAt $requestedTargetDir
     }
 
     $runtime = Read-JsonFile -Path $runtimeConfigPath
@@ -387,7 +403,7 @@ try {
     $aliasTargetDir = Convert-ToAliasPath -Path $resolvedTargetDir -Runtime $runtime -RequestedPath $requestedTargetDir
     $displayTargetDir = if ($CanonicalPath -eq 'alias') { $aliasTargetDir } else { $resolvedTargetDir }
 
-    $projectJsonPath = Find-UpwardFile -StartPath $resolvedTargetDir -RelativePath '.dfw\project.json'
+    $projectJsonPath = Find-UpwardFile -StartPath $resolvedTargetDir -RelativePath '.dfw\project.json' -StopAt $requestedTargetDir
     $projectConfig = Read-JsonFile -Path $projectJsonPath
     $projectRootByJson = if ($projectJsonPath) { Get-ProjectRootFromProjectJson -ProjectJsonPath $projectJsonPath } else { $resolvedTargetDir }
     $agentsPersona = Get-PersonaName -ProjectRoot $projectRootByJson
